@@ -54,9 +54,17 @@ The application operates via a primary window shell (`JFrame`) housing a role-go
    mysql -u root -p < database/schema.sql
    ```
 2. Copy `db.properties.example` to `db.properties` in the project root and put in your MySQL username and password. `db.properties` is git-ignored, so each teammate keeps their own.
-3. Run the app and log in with one of the sample accounts:
-   * `admin` / `admin123` (ADMIN)
-   * `operator` / `operator123` (OPERATOR)
+3. Run the app and log in with one of the test accounts below.
+
+### Test Login Accounts
+`database/schema.sql` creates these accounts for trying the app:
+
+| Username | Password | Role | Access (per TDD, once the main window is built) |
+|---|---|---|---|
+| `admin` | `admin123` | ADMIN | All tabs |
+| `operator` | `operator123` | OPERATOR | Inventory and Barcode tabs only |
+
+> These are for local testing only. Change them before using real data.
 
 The MySQL JDBC driver is in `lib/` and is already on the NetBeans and IntelliJ classpaths.
 
