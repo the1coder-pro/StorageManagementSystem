@@ -10,6 +10,7 @@ import storagemanagementsystem.db.Database;
 import storagemanagementsystem.db.ItemDAO;
 import storagemanagementsystem.model.Category;
 import storagemanagementsystem.model.Item;
+import storagemanagementsystem.model.Role;
 
 public class InventoryPanel extends JFrame {
     JLabel Search_lb = new JLabel("Search:");
@@ -34,6 +35,7 @@ public class InventoryPanel extends JFrame {
     JButton checkInBtn = new JButton("Check In");
     JButton checkOutBtn = new JButton("Check Out");
     JButton refreshBtn = new JButton("Refresh List");
+    JButton pendingApprovalsBtn = new JButton("Pending Approvals");
 
     public InventoryPanel() {
         super("Inventory");
@@ -59,6 +61,10 @@ public class InventoryPanel extends JFrame {
         bottomPanel.add(checkInBtn);
         bottomPanel.add(checkOutBtn);
         bottomPanel.add(refreshBtn);
+        if (Session.getUser() != null && Session.getUser().role() == Role.ADMIN) {
+            bottomPanel.add(pendingApprovalsBtn);
+            pendingApprovalsBtn.addActionListener(e -> new PendingUsersDialog(this));
+        }
 
         add(topPanel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);

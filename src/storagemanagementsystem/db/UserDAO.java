@@ -20,7 +20,7 @@ public class UserDAO {
 
     /** @return the user if username and password match, otherwise null. */
     public User authenticate(String username, char[] password) throws SQLException {
-        String sql = "SELECT user_id, username, password_hash, role FROM users WHERE username = ?";
+        String sql = "SELECT user_id, username, password_hash, role FROM users WHERE username = ? AND status = 'ACTIVE'";
         try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, username);
             try (ResultSet rs = st.executeQuery()) {
@@ -79,6 +79,46 @@ public class UserDAO {
     static int generatedId(PreparedStatement st) throws SQLException {
         try (ResultSet keys = st.getGeneratedKeys()) {
             return keys.next() ? keys.getInt(1) : -1;
+        }
+    }
+    public boolean isPending(String username) throws SQLException {
+        String sql = "SELECT 1 FROM users WHERE username = ? AND status = 'PENDING'";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setString(1, username);
+            try (ResultSet rs = st.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public int registerPending(String username, char[] password, Role role) throws SQLException {
+        String sql = "INSERT INTO users (username, password_hash, role, status) VALUES (?, ?, ?, 'PENDING')";
+        try (PreparedStatement st = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+            st.setString(1, username);
+            st.setString(2, PasswordUtil.hash(password));
+            st.setString(3, role.name());
+            st.executeUpdate();
+            return generatedId(st);
+        }
+    }
+
+    public List<User> findPendingUsers() throws SQLException {
+        List<User> users = new ArrayList<>();
+        String sql = "SELECT user_id, username, role FROM users WHERE status = 'PENDING' ORDER BY username";
+        try (PreparedStatement st = connection.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
+            while (rs.next()) {
+                users.add(map(rs));
+            }
+        }
+        return users;
+    }
+
+    public boolean approveUser(int userId) throws SQLException {
+        String sql = "UPDATE users SET status = 'ACTIVE' WHERE user_id = ?";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setInt(1, userId);
+            return st.executeUpdate() == 1;
         }
     }
 }

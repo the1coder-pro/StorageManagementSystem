@@ -26,7 +26,7 @@ public final class Database {
         if (connection == null || connection.isClosed() || !connection.isValid(2)) {
             Properties p = loadConfig();
             connection = DriverManager.getConnection(
-                    p.getProperty("db.url", "jdbc:mysql://localhost:3306/storage_db"),
+                    p.getProperty("db.url", "jdbc:mysql://localhost:3306/storage_db?createDatabaseIfNotExist=true"),
                     p.getProperty("db.user", "root"),
                     p.getProperty("db.password", ""));
         }
