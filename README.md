@@ -45,16 +45,78 @@ The application operates via a primary window shell (`JFrame`) housing a role-go
 ## Getting Started
 
 ### Prerequisites
-* **Java Development Kit (JDK):** Version 8 or higher
-* **Database:** MySQL Server 8.0+
+* **Java Development Kit (JDK) 26.** The NetBeans project is set to Java 26 (`javac.source=26`).
+* **MySQL Server 8.0 or newer.**
+* **NetBeans or IntelliJ IDEA.** The MySQL JDBC driver is already in `lib/`, so you don't need to download it.
 
-### Database Setup
-1. Create the database and sample data (this **drops and recreates** `storage_db`):
-   ```bash
-   mysql -u root -p < database/schema.sql
+### 1. Install and start MySQL
+
+**Windows**
+1. Download the **MySQL Installer** from <https://dev.mysql.com/downloads/installer/>, or run `winget install Oracle.MySQL` in PowerShell.
+2. During setup, choose a **root password** and keep **"Configure MySQL Server as a Windows Service"** ticked so it starts automatically.
+3. To check it's running, open `services.msc` and look for **MySQL80** (or similar) with status *Running*. To start it from an **Administrator** Command Prompt: `net start MySQL80`.
+4. The `mysql` command is usually **not** on the PATH. Either use the full path:
+   ```bat
+   "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
    ```
-2. Copy `db.properties.example` to `db.properties` in the project root and put in your MySQL username and password. `db.properties` is git-ignored, so each teammate keeps their own.
-3. Run the app and log in with one of the test accounts below.
+   or add `C:\Program Files\MySQL\MySQL Server 8.0\bin` to your PATH. Change the version number to match your install.
+
+**macOS** (Homebrew)
+```bash
+brew install mysql
+brew services start mysql
+mysql_secure_installation   # set the root password
+```
+
+### 2. Create the database
+This **drops and recreates** `storage_db` and fills it with sample data. Run it from the project folder.
+
+**Windows: Command Prompt (cmd)**
+```bat
+mysql -u root -p < database\schema.sql
+```
+
+**Windows: PowerShell** (PowerShell doesn't support `<`)
+```powershell
+Get-Content database\schema.sql | mysql -u root -p
+```
+
+**Windows: MySQL Workbench** (no command line)
+Open **File → Open SQL Script…**, choose `database/schema.sql`, then click the ⚡ **Execute** button.
+
+**macOS / Linux**
+```bash
+mysql -u root -p < database/schema.sql
+```
+
+### 3. Add your database login
+Copy `db.properties.example` to `db.properties` in the project root folder (next to `build.xml`):
+
+| OS | Command |
+|---|---|
+| Windows cmd | `copy db.properties.example db.properties` |
+| Windows PowerShell | `Copy-Item db.properties.example db.properties` |
+| macOS / Linux | `cp db.properties.example db.properties` |
+
+Then open `db.properties` in any text editor (Notepad works) and put in your MySQL password:
+```properties
+db.url=jdbc:mysql://localhost:3306/storage_db
+db.user=root
+db.password=YOUR_MYSQL_PASSWORD
+```
+`db.properties` is git-ignored, so each teammate keeps their own password and it never gets pushed.
+
+### 4. Run the app
+Open the project in NetBeans or IntelliJ and run `storagemanagementsystem.StorageManagementSystem`. The app looks for `db.properties` in the folder it runs from, which is the project root when you run it from the IDE.
+
+### Troubleshooting
+| Error | Fix |
+|---|---|
+| `'mysql' is not recognized as an internal or external command` (Windows) | Use the full path to `mysql.exe` or add its `bin` folder to PATH (see step 1). |
+| `The '<' operator is reserved for future use` (PowerShell) | Use the `Get-Content … \| mysql …` command from step 2, or use cmd. |
+| `Access denied for user 'root'@'localhost'` | Wrong password in `db.properties`, or the file isn't in the project root. |
+| `Communications link failure` | MySQL isn't running. Start the service (Windows: `net start MySQL80`, macOS: `brew services start mysql`). |
+| `Unknown database 'storage_db'` | Step 2 wasn't run. |
 
 ### Test Login Accounts
 `database/schema.sql` creates these accounts for trying the app:
@@ -65,8 +127,6 @@ The application operates via a primary window shell (`JFrame`) housing a role-go
 | `operator` | `operator123` | OPERATOR | Inventory and Barcode tabs only |
 
 > These are for local testing only. Change them before using real data.
-
-The MySQL JDBC driver is in `lib/` and is already on the NetBeans and IntelliJ classpaths.
 
 ### Code layout
 * `storagemanagementsystem` — Swing windows (`Login`, `InventoryPanel`) and `Session` (the logged-in user)
