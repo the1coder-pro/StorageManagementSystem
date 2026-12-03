@@ -49,8 +49,20 @@ The application operates via a primary window shell (`JFrame`) housing a role-go
 * **Database:** MySQL Server 8.0+
 
 ### Database Setup
-1. Create a MySQL database (e.g., `sms_db`).
-2. Run the provided database schema initialization script (`schema.sql`).
-3. Configure your database connection credentials inside your application config or database properties file.
+1. Create the database and sample data (this **drops and recreates** `storage_db`):
+   ```bash
+   mysql -u root -p < database/schema.sql
+   ```
+2. Copy `db.properties.example` to `db.properties` in the project root and put in your MySQL username and password. `db.properties` is git-ignored, so each teammate keeps their own.
+3. Run the app and log in with one of the sample accounts:
+   * `admin` / `admin123` (ADMIN)
+   * `operator` / `operator123` (OPERATOR)
+
+The MySQL JDBC driver is in `lib/` and is already on the NetBeans and IntelliJ classpaths.
+
+### Code layout
+* `storagemanagementsystem` — Swing windows (`Login`, `InventoryPanel`) and `Session` (the logged-in user)
+* `storagemanagementsystem.model` — one class per table (`User`, `Item`, `Category`, `Location`, `ActivityLog`)
+* `storagemanagementsystem.db` — `Database` (connection), `PasswordUtil` (PBKDF2 hashing) and the DAOs: `UserDAO`, `ItemDAO`, `CategoryDAO`, `LocationDAO`, `ActivityLogDAO`
 
 ---
