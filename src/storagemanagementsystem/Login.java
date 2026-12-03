@@ -4,7 +4,12 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.SQLException;
 import java.util.Arrays;
+import storagemanagementsystem.db.ActivityLogDAO;
+import storagemanagementsystem.db.Database;
+import storagemanagementsystem.db.UserDAO;
+import storagemanagementsystem.model.User;
 
 public class Login extends JFrame implements ActionListener {
     JLabel Welcome_label = new JLabel("Authentication");
@@ -20,7 +25,8 @@ public class Login extends JFrame implements ActionListener {
     public Login() {
         super("Storage Management System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(400, 250);
+        setSize(400, 280);
+        setLocationRelativeTo(null);
         layout = new GridBagLayout();
         setLayout(layout);
         JPanel BTN_panel = new JPanel();
@@ -59,13 +65,24 @@ public class Login extends JFrame implements ActionListener {
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == btnLogin) {
 
-            String username = txtUsername.getText();
-            String password = new String(txtPassword.getPassword());
-
-            if (username.equals("ali") && password.equals("yousef")) {
-                JOptionPane.showMessageDialog(null, "Welcome to Storage Management System "+username);
+            String username = txtUsername.getText().trim();
+            char[] password = txtPassword.getPassword();
+            try {
+                User user = new UserDAO(Database.getConnection()).authenticate(username, password);
+                if (user != null) {
+                    Session.setUser(user);
+                    new ActivityLogDAO(Database.getConnection()).log(user.username(), ActivityLogDAO.LOGIN, "Logged in as " + user.role());
+                    new InventoryPanel();
+                    dispose();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Wrong! Username or Password is not correct.", "Login failed", JOptionPane.ERROR_MESSAGE);
+                    txtPassword.setText("");
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Cannot connect to the database:\n" + ex.getMessage(), "Database error", JOptionPane.ERROR_MESSAGE);
+            } finally {
+                Arrays.fill(password, '\0');
             }
-            else {JOptionPane.showMessageDialog(null,"Wrong! Username or Password is not correct." + password);}
         }
         if (e.getSource() == btnClear) {
             txtUsername.setText("");
