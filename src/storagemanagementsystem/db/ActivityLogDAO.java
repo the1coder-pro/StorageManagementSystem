@@ -17,6 +17,17 @@ public class ActivityLogDAO {
     public static final String REASSIGN = "REASSIGN";
     public static final String THRESHOLD = "THRESHOLD";
     public static final String LOGIN = "LOGIN";
+    public static final String LOGOUT = "LOGOUT";
+    public static final String ADD_ITEM = "ADD_ITEM";
+    public static final String EDIT_ITEM = "EDIT_ITEM";
+    public static final String DELETE_ITEM = "DELETE_ITEM";
+    public static final String ADD_LOCATION = "ADD_LOCATION";
+    public static final String DELETE_LOCATION = "DELETE_LOCATION";
+    public static final String ADD_CATEGORY = "ADD_CATEGORY";
+    public static final String DELETE_CATEGORY = "DELETE_CATEGORY";
+    public static final String CREATE_USER = "CREATE_USER";
+    public static final String DELETE_USER = "DELETE_USER";
+    public static final String APPROVE_USER = "APPROVE_USER";
 
     private final Connection connection;
 

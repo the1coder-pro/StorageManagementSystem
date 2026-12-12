@@ -5,7 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import storagemanagementsystem.model.Location;
 
 /** Locations (Aisle/Shelf/Bin): Tab 2 reassign combo box and Tab 3 management. */
@@ -28,6 +30,22 @@ public class LocationDAO {
             }
         }
         return list;
+    }
+
+    /** Location -> number of items stored there (Tab 3 locations table). */
+    public Map<Location, Integer> itemCounts() throws SQLException {
+        Map<Location, Integer> counts = new LinkedHashMap<>();
+        String sql = "SELECT l.location_id, l.location_code, l.description, COUNT(i.item_id) AS cnt "
+                + "FROM locations l LEFT JOIN items i ON i.location_id = l.location_id "
+                + "GROUP BY l.location_id, l.location_code, l.description ORDER BY l.location_code";
+        try (PreparedStatement st = connection.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
+            while (rs.next()) {
+                counts.put(new Location(rs.getInt("location_id"), rs.getString("location_code"),
+                        rs.getString("description")), rs.getInt("cnt"));
+            }
+        }
+        return counts;
     }
 
     /** @return the new location id. */

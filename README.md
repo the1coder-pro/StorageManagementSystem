@@ -45,7 +45,7 @@ The application operates via a primary window shell (`JFrame`) housing a role-go
 ## Getting Started
 
 ### Prerequisites
-* **Java Development Kit (JDK) 26.** The NetBeans project is set to Java 26 (`javac.source=26`).
+* **Java Development Kit (JDK) 24 or newer.** The NetBeans project is set to Java 24 (`javac.source=24`).
 * **MySQL Server 8.0 or newer.**
 * **NetBeans or IntelliJ IDEA.** The MySQL JDBC driver is already in `lib/`, so you don't need to download it.
 
@@ -121,16 +121,45 @@ Open the project in NetBeans or IntelliJ and run `storagemanagementsystem.Storag
 ### Test Login Accounts
 `database/schema.sql` creates these accounts for trying the app:
 
-| Username | Password | Role | Access (per TDD, once the main window is built) |
+| Username | Password | Role | Access |
 |---|---|---|---|
 | `admin` | `admin123` | ADMIN | All tabs |
 | `operator` | `operator123` | OPERATOR | Inventory and Barcode tabs only |
 
 > These are for local testing only. Change them before using real data.
 
+### How to use the app
+After logging in, the main window (W2) shows the tabs your role allows, with a status bar at the bottom.
+
+| Tab | Who | What you can do |
+|---|---|---|
+| **Inventory & Stock Ops** | Admin, Operator | Search by name/barcode, filter by category, **Check In / Check Out** (opens the D1 quantity dialog). Right-click a row for the P1 menu. Admins also get **Add / Edit / Delete Item**. Low stock is shown in orange, out of stock in red. |
+| **Barcode & Location Search** | Admin, Operator | Type or scan a barcode and press Enter to see the item card, then choose a location and click **Update Location**. |
+| **Structure & Thresholds** | Admin | Add or delete locations and categories (with item counts), and set an item's minimum stock threshold. |
+| **Users & System Logs** | Admin | Create users (ADMIN/OPERATOR), approve accounts registered from the login window, delete users, and view the activity log. |
+
+Every check-in, check-out, reassign and threshold change is saved together with its `activity_logs` row in one transaction (TDD 4.1). Logins, logouts, and item/structure/user changes are logged too.
+
+### Running the tests
+JUnit 5 tests are in `test/` and need no database. The JUnit jar is in `lib/`.
+
+* **IntelliJ:** right-click the `test` folder and choose **Run 'All Tests'**.
+* **Command line** (from the project folder; on Windows use `;` instead of `:` in classpaths):
+  ```bash
+  javac -d build/classes -cp lib/mysql-connector-j-26.10.0.jar $(find src -name '*.java')
+  javac -d build/test -cp build/classes:lib/junit-platform-console-standalone-1.10.3.jar $(find test -name '*.java')
+  java -jar lib/junit-platform-console-standalone-1.10.3.jar execute --class-path build/classes:build/test --scan-class-path
+  ```
+
 ### Code layout
-* `storagemanagementsystem` — Swing windows (`Login`, `InventoryPanel`) and `Session` (the logged-in user)
-* `storagemanagementsystem.model` — one class per table (`User`, `Item`, `Category`, `Location`, `ActivityLog`)
-* `storagemanagementsystem.db` — `Database` (connection), `PasswordUtil` (PBKDF2 hashing) and the DAOs: `UserDAO`, `ItemDAO`, `CategoryDAO`, `LocationDAO`, `ActivityLogDAO`
+* `storagemanagementsystem`: Swing windows and tabs
+  * `Login` (W1), `RegisterFrame`, `WelcomeSetupFrame` (first-run admin setup)
+  * `MainAppFrame` (W2: role-filtered `JTabbedPane` + status bar)
+  * `InventoryPanel` (Tab 1, with the P1 right-click menu), `BarcodePanel` (Tab 2), `StructurePanel` (Tab 3), `AdminPanel` (Tab 4)
+  * `StockAdjustmentDialog` (D1), `ItemFormDialog` (admin add/edit item)
+  * `Session` (the logged-in user), `UiUtil`, `Refreshable`
+* `storagemanagementsystem.model`: one class per table (`User`, `Item`, `Category`, `Location`, `ActivityLog`) and `StockRules` (stock validation and alert status, unit tested)
+* `storagemanagementsystem.db`: `Database` (connection), `DatabaseInitializer` (creates and updates tables on startup), `PasswordUtil` (PBKDF2 hashing) and the DAOs: `UserDAO`, `ItemDAO`, `CategoryDAO`, `LocationDAO`, `ActivityLogDAO`
+* `test/storagemanagementsystem`: `InventoryTest`, `PasswordUtilTest`
 
 ---

@@ -1,6 +1,7 @@
 package storagemanagementsystem.db;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -46,7 +47,7 @@ public final class DatabaseInitializer {
                     category_id INT NOT NULL,
                     location_id INT NOT NULL,
                     quantity INT NOT NULL DEFAULT 0,
-                    min_threshold INT NOT NULL DEFAULT 0,
+                    min_threshold INT NOT NULL DEFAULT 5,
                     FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE RESTRICT,
                     FOREIGN KEY (location_id) REFERENCES locations(location_id) ON DELETE RESTRICT
                 )
@@ -61,6 +62,18 @@ public final class DatabaseInitializer {
                     timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
             """);
+
+            // A database made from an older database/schema.sql has no users.status column.
+            if (!hasColumn(conn, "users", "status")) {
+                stmt.execute("ALTER TABLE users ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'");
+            }
+        }
+    }
+
+    private static boolean hasColumn(Connection conn, String table, String column) throws SQLException {
+        DatabaseMetaData meta = conn.getMetaData();
+        try (ResultSet rs = meta.getColumns(conn.getCatalog(), null, table, column)) {
+            return rs.next();
         }
     }
 

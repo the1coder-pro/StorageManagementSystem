@@ -54,6 +54,7 @@ public class Login extends JFrame implements ActionListener {
         btnClear.addActionListener(this);
         btnRegister.addActionListener(this);
         btnReset.addActionListener(this);
+        getRootPane().setDefaultButton(btnLogin); // Enter logs in
         setVisible(true);
 
 
@@ -80,7 +81,7 @@ public class Login extends JFrame implements ActionListener {
                 if (user != null) {
                     Session.setUser(user);
                     new ActivityLogDAO(Database.getConnection()).log(user.username(), ActivityLogDAO.LOGIN, "Logged in as " + user.role());
-                    new InventoryPanel();
+                    new MainAppFrame(user);
                     dispose();
                 } else if (userDAO.isPending(username)) {
                     JOptionPane.showMessageDialog(this, "Your account is pending Admin approval.", "Account Not Active", JOptionPane.WARNING_MESSAGE);

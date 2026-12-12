@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import storagemanagementsystem.model.Item;
+import storagemanagementsystem.model.StockRules;
 
 /**
  * Items: Tab 1 (table, search, check in/out), Tab 2 (barcode lookup, reassign)
@@ -180,7 +181,7 @@ public class ItemDAO {
 
     /** Tab 3 "Save Threshold": sets the min stock warning value and logs it. */
     public boolean updateMinThreshold(int itemId, int minThreshold, String username) throws SQLException {
-        if (minThreshold < 0) {
+        if (!StockRules.isValidThreshold(minThreshold)) {
             throw new IllegalArgumentException("Threshold cannot be negative");
         }
         return inTransaction(() -> {
@@ -245,7 +246,7 @@ public class ItemDAO {
     }
 
     private static void requirePositive(int amount) {
-        if (amount <= 0) {
+        if (!StockRules.isValidAmount(amount)) {
             throw new IllegalArgumentException("Amount must be greater than 0");
         }
     }

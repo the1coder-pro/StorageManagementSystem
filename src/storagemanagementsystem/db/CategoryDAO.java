@@ -31,16 +31,16 @@ public class CategoryDAO {
         return list;
     }
 
-    /** Category name -> number of items in it (the "Item Categories / Count" table in Tab 3). */
-    public Map<String, Integer> itemCounts() throws SQLException {
-        Map<String, Integer> counts = new LinkedHashMap<>();
-        String sql = "SELECT c.category_name, COUNT(i.item_id) AS cnt FROM categories c "
+    /** Category -> number of items in it (the "Item Categories / Count" table in Tab 3). */
+    public Map<Category, Integer> itemCounts() throws SQLException {
+        Map<Category, Integer> counts = new LinkedHashMap<>();
+        String sql = "SELECT c.category_id, c.category_name, COUNT(i.item_id) AS cnt FROM categories c "
                 + "LEFT JOIN items i ON i.category_id = c.category_id "
                 + "GROUP BY c.category_id, c.category_name ORDER BY c.category_name";
         try (PreparedStatement st = connection.prepareStatement(sql);
              ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
-                counts.put(rs.getString("category_name"), rs.getInt("cnt"));
+                counts.put(new Category(rs.getInt("category_id"), rs.getString("category_name")), rs.getInt("cnt"));
             }
         }
         return counts;

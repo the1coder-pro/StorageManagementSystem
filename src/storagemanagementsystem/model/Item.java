@@ -10,14 +10,17 @@ public record Item(int id, String barcode, String name,
                    int quantity, int minThreshold) {
 
     public boolean isLowStock() {
-        return quantity < minThreshold;
+        return StockRules.isLowStock(quantity, minThreshold);
     }
 
     /** Text for the "Alert Status" column. */
     public String alertStatus() {
-        if (quantity == 0) {
-            return "OUT OF STOCK";
-        }
-        return isLowStock() ? "LOW STOCK" : "OK";
+        return StockRules.alertStatus(quantity, minThreshold);
+    }
+
+    /** Shown in combo boxes, e.g. "8GB DDR4 RAM (4050)". */
+    @Override
+    public String toString() {
+        return name + " (" + barcode + ")";
     }
 }

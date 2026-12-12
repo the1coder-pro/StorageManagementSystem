@@ -20,7 +20,7 @@ public class UserDAO {
 
     /** @return the user if username and password match, otherwise null. */
     public User authenticate(String username, char[] password) throws SQLException {
-        String sql = "SELECT user_id, username, password_hash, role FROM users WHERE username = ? AND status = 'ACTIVE'";
+        String sql = "SELECT user_id, username, password_hash, role, status FROM users WHERE username = ? AND status = 'ACTIVE'";
         try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setString(1, username);
             try (ResultSet rs = st.executeQuery()) {
@@ -34,7 +34,7 @@ public class UserDAO {
 
     public List<User> findAll() throws SQLException {
         List<User> users = new ArrayList<>();
-        String sql = "SELECT user_id, username, role FROM users ORDER BY username";
+        String sql = "SELECT user_id, username, role, status FROM users ORDER BY username";
         try (PreparedStatement st = connection.prepareStatement(sql);
              ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
@@ -73,7 +73,8 @@ public class UserDAO {
     }
 
     private static User map(ResultSet rs) throws SQLException {
-        return new User(rs.getInt("user_id"), rs.getString("username"), Role.valueOf(rs.getString("role")));
+        return new User(rs.getInt("user_id"), rs.getString("username"),
+                Role.valueOf(rs.getString("role")), rs.getString("status"));
     }
 
     static int generatedId(PreparedStatement st) throws SQLException {
@@ -104,7 +105,7 @@ public class UserDAO {
 
     public List<User> findPendingUsers() throws SQLException {
         List<User> users = new ArrayList<>();
-        String sql = "SELECT user_id, username, role FROM users WHERE status = 'PENDING' ORDER BY username";
+        String sql = "SELECT user_id, username, role, status FROM users WHERE status = 'PENDING' ORDER BY username";
         try (PreparedStatement st = connection.prepareStatement(sql);
              ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
@@ -119,6 +120,15 @@ public class UserDAO {
         try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setInt(1, userId);
             return st.executeUpdate() == 1;
+        }
+    }
+
+    /** Number of ACTIVE admins; used so the last admin account can't be deleted. */
+    public int countActiveAdmins() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM users WHERE role = 'ADMIN' AND status = 'ACTIVE'";
+        try (PreparedStatement st = connection.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
         }
     }
 }
