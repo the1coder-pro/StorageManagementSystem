@@ -22,8 +22,10 @@ public class ActivityLogDAO {
     public static final String EDIT_ITEM = "EDIT_ITEM";
     public static final String DELETE_ITEM = "DELETE_ITEM";
     public static final String ADD_LOCATION = "ADD_LOCATION";
+    public static final String EDIT_LOCATION = "EDIT_LOCATION";
     public static final String DELETE_LOCATION = "DELETE_LOCATION";
     public static final String ADD_CATEGORY = "ADD_CATEGORY";
+    public static final String EDIT_CATEGORY = "EDIT_CATEGORY";
     public static final String DELETE_CATEGORY = "DELETE_CATEGORY";
     public static final String CREATE_USER = "CREATE_USER";
     public static final String DELETE_USER = "DELETE_USER";

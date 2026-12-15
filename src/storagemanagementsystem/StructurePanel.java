@@ -3,6 +3,8 @@ package storagemanagementsystem;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +21,7 @@ import storagemanagementsystem.model.StockRules;
 
 /**
  * Tab 3: Structure, Categories & Thresholds (Admin only).
- * Left: locations and categories with item counts. Right: forms to add/delete them and to set
+ * Left: locations and categories with item counts. Right: forms to add/edit/delete them and to set
  * an item's minimum stock threshold.
  */
 public class StructurePanel extends JPanel implements Refreshable {
@@ -38,6 +40,8 @@ public class StructurePanel extends JPanel implements Refreshable {
     private final JTextField descriptionField = new JTextField(20);
     private final JButton addLocationBtn = new JButton("Add Location");
     private final JButton addCategoryBtn = new JButton("Add Category");
+    private final JButton editLocationBtn = new JButton("Edit Selected Location");
+    private final JButton editCategoryBtn = new JButton("Edit Selected Category");
     private final JButton deleteLocationBtn = new JButton("Delete Selected Location");
     private final JButton deleteCategoryBtn = new JButton("Delete Selected Category");
 
@@ -58,6 +62,10 @@ public class StructurePanel extends JPanel implements Refreshable {
 
         addLocationBtn.addActionListener(e -> addLocation());
         addCategoryBtn.addActionListener(e -> addCategory());
+        editLocationBtn.addActionListener(e -> editLocation());
+        editCategoryBtn.addActionListener(e -> editCategory());
+        onDoubleClick(locationTable, this::editLocation);
+        onDoubleClick(categoryTable, this::editCategory);
         deleteLocationBtn.addActionListener(e -> deleteLocation());
         deleteCategoryBtn.addActionListener(e -> deleteCategory());
         saveThresholdBtn.addActionListener(e -> saveThreshold());
@@ -105,10 +113,17 @@ public class StructurePanel extends JPanel implements Refreshable {
         c.gridwidth = 2;
         structureForm.add(addButtons, c);
 
+        JPanel editButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        editButtons.add(editLocationBtn);
+        editButtons.add(editCategoryBtn);
+        c = UiUtil.cell(0, 3);
+        c.gridwidth = 2;
+        structureForm.add(editButtons, c);
+
         JPanel deleteButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         deleteButtons.add(deleteLocationBtn);
         deleteButtons.add(deleteCategoryBtn);
-        c = UiUtil.cell(0, 3);
+        c = UiUtil.cell(0, 4);
         c.gridwidth = 2;
         structureForm.add(deleteButtons, c);
 
@@ -257,6 +272,43 @@ public class StructurePanel extends JPanel implements Refreshable {
         } catch (SQLException ex) {
             UiUtil.showDbError(this, ex);
         }
+    }
+
+    private void editLocation() {
+        int row = locationTable.getSelectedRow();
+        if (row < 0) {
+            UiUtil.showWarning(this, "Select a location in the list first.");
+            return;
+        }
+        Location loc = shownLocations.get(row);
+        if (new StructureEditDialog(SwingUtilities.getWindowAncestor(this), loc, app.getUser().username()).showDialog()) {
+            refreshData(); // the threshold form shows the item's location too
+            app.setStatus("Location " + loc.code() + " updated.");
+        }
+    }
+
+    private void editCategory() {
+        int row = categoryTable.getSelectedRow();
+        if (row < 0) {
+            UiUtil.showWarning(this, "Select a category in the list first.");
+            return;
+        }
+        Category cat = shownCategories.get(row);
+        if (new StructureEditDialog(SwingUtilities.getWindowAncestor(this), cat, app.getUser().username()).showDialog()) {
+            refreshData();
+            app.setStatus("Category " + cat.name() + " updated.");
+        }
+    }
+
+    private static void onDoubleClick(JTable table, Runnable action) {
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e) && table.rowAtPoint(e.getPoint()) >= 0) {
+                    action.run();
+                }
+            }
+        });
     }
 
     private void deleteLocation() {

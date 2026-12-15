@@ -135,7 +135,7 @@ After logging in, the main window (W2) shows the tabs your role allows, with a s
 |---|---|---|
 | **Inventory & Stock Ops** | Admin, Operator | Search by name/barcode, filter by category, **Check In / Check Out** (opens the D1 quantity dialog). Right-click a row for the P1 menu. Admins also get **Add / Edit / Delete Item**. Low stock is shown in orange, out of stock in red. |
 | **Barcode & Location Search** | Admin, Operator | Type or scan a barcode and press Enter to see the item card, then choose a location and click **Update Location**. |
-| **Structure & Thresholds** | Admin | Add or delete locations and categories (with item counts), and set an item's minimum stock threshold. |
+| **Structure & Thresholds** | Admin | Add, edit or delete locations and categories (with item counts; double-click a row to edit it), and set an item's minimum stock threshold. |
 | **Users & System Logs** | Admin | Create users (ADMIN/OPERATOR), approve accounts registered from the login window, delete users, and view the activity log. |
 
 Every check-in, check-out, reassign and threshold change is saved together with its `activity_logs` row in one transaction (TDD 4.1). Logins, logouts, and item/structure/user changes are logged too.
@@ -156,7 +156,7 @@ JUnit 5 tests are in `test/` and need no database. The JUnit jar is in `lib/`.
   * `Login` (W1), `RegisterFrame`, `WelcomeSetupFrame` (first-run admin setup)
   * `MainAppFrame` (W2: role-filtered `JTabbedPane` + status bar)
   * `InventoryPanel` (Tab 1, with the P1 right-click menu), `BarcodePanel` (Tab 2), `StructurePanel` (Tab 3), `AdminPanel` (Tab 4)
-  * `StockAdjustmentDialog` (D1), `ItemFormDialog` (admin add/edit item)
+  * `StockAdjustmentDialog` (D1), `ItemFormDialog` (admin add/edit item), `StructureEditDialog` (admin edit location/category)
   * `Session` (the logged-in user), `UiUtil`, `Refreshable`
 * `storagemanagementsystem.model`: one class per table (`User`, `Item`, `Category`, `Location`, `ActivityLog`) and `StockRules` (stock validation and alert status, unit tested)
 * `storagemanagementsystem.db`: `Database` (connection), `DatabaseInitializer` (creates and updates tables on startup), `PasswordUtil` (PBKDF2 hashing) and the DAOs: `UserDAO`, `ItemDAO`, `CategoryDAO`, `LocationDAO`, `ActivityLogDAO`

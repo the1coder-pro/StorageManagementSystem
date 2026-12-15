@@ -56,6 +56,16 @@ public class CategoryDAO {
         }
     }
 
+    /** Fails with SQLException if another category already has this name. @return false if it no longer exists. */
+    public boolean update(int categoryId, String name) throws SQLException {
+        String sql = "UPDATE categories SET category_name = ? WHERE category_id = ?";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setString(1, name);
+            st.setInt(2, categoryId);
+            return st.executeUpdate() == 1;
+        }
+    }
+
     /** Fails with SQLException if items still use this category. */
     public boolean delete(int categoryId) throws SQLException {
         try (PreparedStatement st = connection.prepareStatement("DELETE FROM categories WHERE category_id = ?")) {

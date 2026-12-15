@@ -59,6 +59,17 @@ public class LocationDAO {
         }
     }
 
+    /** Fails with SQLException if another location already has this code. @return false if it no longer exists. */
+    public boolean update(int locationId, String code, String description) throws SQLException {
+        String sql = "UPDATE locations SET location_code = ?, description = ? WHERE location_id = ?";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setString(1, code);
+            st.setString(2, description);
+            st.setInt(3, locationId);
+            return st.executeUpdate() == 1;
+        }
+    }
+
     /** Fails with SQLException if items are still stored here. */
     public boolean delete(int locationId) throws SQLException {
         try (PreparedStatement st = connection.prepareStatement("DELETE FROM locations WHERE location_id = ?")) {
